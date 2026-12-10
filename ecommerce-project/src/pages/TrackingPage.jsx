@@ -1,61 +1,80 @@
-import { Link, useParams } from 'react-router'
-import { useEffect, useState } from 'react'
-import axios from 'axios'
-import dayjs from 'dayjs'
-import { Header } from '../component/Header'
+
+import { Link, useParams } from 'react-router';
+import { useEffect, useState } from 'react';
+import axios from 'axios';
+import dayjs from 'dayjs';
+import { Header } from '../component/Header';
 import '../component/header.css';
-import './TrackingPage.css'
+import './TrackingPage.css';
+
+const API_URL = 'http://localhost:3000/api';
 
 export function TrackingPage({ cart }) {
-  const [order, setOrder] = useState(null)
+  const [order, setOrder] = useState(null);
+  const [error, setError] = useState('');
   const { orderId, productId } = useParams();
-  //  console.log(orderId)
 
   useEffect(() => {
     const fetchTrackData = async () => {
-      // const response = await axios.get(`/api/orders/${orderId}?expand=products`)
-      const response = await axios.get(
-  `https://ecommerce-backend-14uf.onrender.com/api/orders/${orderId}?expand=products`
-)
-      setOrder(response.data)
-    }
+      try {
+        const token = localStorage.getItem('token');
 
-    fetchTrackData()
+        const response = await axios.get(
+          `${API_URL}/orders/${orderId}?expand=products`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
 
-  }, [orderId])
+        setOrder(response.data);
+      } catch (err) {
+        setError(
+          err.response?.data?.message || 'Could not load tracking information.'
+        );
+      }
+    };
 
-  if (!order) {
-    return (null)
+    fetchTrackData();
+  }, [orderId]);
+
+  if (error) {
+    return <div className="tracking-page">{error}</div>;
   }
 
-  const orderProduct = order.products.find((orderProduct) => {
-    return (orderProduct.product.id === productId);
+  if (!order) {
+    return <div className="tracking-page">Loading tracking information...</div>;
+  }
+
+  const orderProduct = order.products.find((item) => {
+    return item.product.id === productId;
   });
 
-  const totalDeliveryTimeMs = orderProduct.estimatedDeliveryTimeMs - order.orderTimeMs
+  if (!orderProduct) {
+    return <div className="tracking-page">Product not found in this order.</div>;
+  }
 
-  
-   const timePassedMs = dayjs().valueOf() - order.orderTimeMs;
+  const totalDeliveryTimeMs =
+    orderProduct.estimatedDeliveryTimeMs - order.orderTimeMs;
 
-  //  const timePassedMs = totalDeliveryTimeMs * 0.9;
+  const timePassedMs = dayjs().valueOf() - order.orderTimeMs;
 
-  let deliveryPercent = (timePassedMs / totalDeliveryTimeMs) * 100;
+  let deliveryPercent =
+    totalDeliveryTimeMs > 0
+      ? (timePassedMs / totalDeliveryTimeMs) * 100
+      : 100;
 
-  if(deliveryPercent > 100){
-    deliveryPercent = 100;
-  } 
+  deliveryPercent = Math.max(0, Math.min(deliveryPercent, 100));
 
-  const isPreparing = deliveryPercent <33;
-  const isShipped = deliveryPercent>=33 && deliveryPercent <100;
+  const isPreparing = deliveryPercent < 33;
+  const isShipped = deliveryPercent >= 33 && deliveryPercent < 100;
   const isDelivered = deliveryPercent === 100;
-
-
 
   return (
     <>
-      <link rel="icon" type="image/svg+xml" to="/tracking-favicon.png" />
+      <link rel="icon" type="image/svg+xml" href="/tracking-favicon.png" />
       <title>Tracking</title>
-
 
       <Header cart={cart} />
 
@@ -66,7 +85,10 @@ export function TrackingPage({ cart }) {
           </Link>
 
           <div className="delivery-date">
-            {deliveryPercent >=100 ? 'Delivered on' : 'Arriving on'} {dayjs(orderProduct.estimatedDeliveryTimeMs).format('dddd, MMMM D')}
+            {isDelivered ? 'Delivered on' : 'Arriving on'}{' '}
+            {dayjs(orderProduct.estimatedDeliveryTimeMs).format(
+              'dddd, MMMM D'
+            )}
           </div>
 
           <div className="product-info">
@@ -77,25 +99,34 @@ export function TrackingPage({ cart }) {
             Quantity: {orderProduct.quantity}
           </div>
 
-          <img className="product-image" src={orderProduct.product.image} />
+          <img
+            className="product-image"
+            src={orderProduct.product.image}
+            alt={orderProduct.product.name}
+          />
 
           <div className="progress-labels-container">
-            <div className={`progress-label ${isPreparing && 'current-status'}`}>
+            <div className={`progress-label ${isPreparing ? 'current-status' : ''}`}>
               Preparing
             </div>
-            <div className={`progress-label ${isShipped && 'current-status'}`}>
+
+            <div className={`progress-label ${isShipped ? 'current-status' : ''}`}>
               Shipped
             </div>
-            <div className={`progress-label ${isDelivered && 'current-status'}`}>
+
+            <div className={`progress-label ${isDelivered ? 'current-status' : ''}`}>
               Delivered
             </div>
           </div>
 
           <div className="progress-bar-container">
-            <div className="progress-bar" style = {{width: `${deliveryPercent}%`}}></div>
+            <div
+              className="progress-bar"
+              style={{ width: `${deliveryPercent}%` }}
+            />
           </div>
         </div>
       </div>
     </>
-  )
+  );
 }

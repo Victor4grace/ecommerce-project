@@ -1,48 +1,65 @@
-import { useState } from 'react'
+
+import { useState } from 'react';
 import axios from 'axios';
-import checkmark from '../../assets/images/icons/checkmark.png'
+import checkmark from '../../assets/images/icons/checkmark.png';
+
+const API_URL = 'http://localhost:3000/api';
 
 export function Product({ product, loadCart }) {
   const [quantity, setQuantity] = useState(1);
-  // const rating = JSON.parse(product.rating);
+  const [addedMessage, setAddedMessage] = useState(false);
+  const [error, setError] = useState('');
+
   const rating = product.rating;
 
-  const [addedMessage, setAddedMessage] = useState(false)
-
   const addToCart = async () => {
-    // await axios.post('/api/cart-items', {
-    await axios.post('https://ecommerce-backend-14uf.onrender.com/api/cart-items', {
-      productId: product.id,
-      quantity: quantity
-    })
+    const token = localStorage.getItem('token');
 
-    await loadCart()
+    if (!token) {
+      setError('Please log in first.');
+      return;
+    }
 
+    try {
+      setError('');
 
-    setAddedMessage(true)
+      await axios.post(
+        `${API_URL}/cart-items`,
+        {
+          productId: product.id,
+          quantity
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
 
-    setTimeout(() => {
-      setAddedMessage(false)
-    }, 2000)
-  }
+      await loadCart();
+      setAddedMessage(true);
 
+      setTimeout(() => {
+        setAddedMessage(false);
+      }, 2000);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not add product to cart.');
+    }
+  };
 
   const selectQuantity = (event) => {
-    const quantitySelected = Number(event.target.value)
-    setQuantity(quantitySelected);
-
-  }
-
-
+    setQuantity(Number(event.target.value));
+  };
 
   return (
-    <div className="product-container"
-      data-testid="product-container"
-    >
+    <div className="product-container" data-testid="product-container">
       <div className="product-image-container">
-        <img className="product-image"
+        <img
+          className="product-image"
           data-testid="product-image"
-          src={product.image} />
+          src={product.image}
+          alt={product.name}
+        />
       </div>
 
       <div className="product-name limit-text-to-2-lines">
@@ -50,44 +67,47 @@ export function Product({ product, loadCart }) {
       </div>
 
       <div className="product-rating-container">
-        <img className="product-rating-stars"
+        <img
+          className="product-rating-stars"
           data-testid="product-rating-stars-image"
-          src={`images/ratings/rating-${rating.stars * 10}.png`} />
+          src={`images/ratings/rating-${rating.stars * 10}.png`}
+          alt={`${rating.stars} stars`}
+        />
         <div className="product-rating-count link-primary">
           {rating.count}
         </div>
       </div>
 
       <div className="product-price">
-        ${((product.priceCents) / 100).toFixed(2)}
+        ${(product.priceCents / 100).toFixed(2)}
       </div>
 
       <div className="product-quantity-container">
         <select value={quantity} onChange={selectQuantity}>
-          <option value="1">1</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-          <option value="6">6</option>
-          <option value="7">7</option>
-          <option value="8">8</option>
-          <option value="9">9</option>
-          <option value="10">10</option>
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((number) => (
+            <option key={number} value={number}>
+              {number}
+            </option>
+          ))}
         </select>
       </div>
 
       <div className="product-spacer"></div>
 
       <div className="added-to-cart" style={{ opacity: addedMessage ? 1 : 0 }}>
-        <img src={checkmark} />
+        <img src={checkmark} alt="" />
         Added
       </div>
 
-      <button className="add-to-cart-button button-primary"
-        data-testid="add-to-cart-button" onClick={addToCart}>
+      {error && <p className="auth-error">{error}</p>}
+
+      <button
+        className="add-to-cart-button button-primary"
+        data-testid="add-to-cart-button"
+        onClick={addToCart}
+      >
         Add to Cart
       </button>
     </div>
-  )
+  );
 }

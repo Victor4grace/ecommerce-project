@@ -1,31 +1,53 @@
-import {Fragment} from 'react'
-import dayjs from 'dayjs'
-import axios from 'axios'
-import {Link} from 'react-router'
-import buy from '../../assets/images/icons/buy-again.png'
 
-export function  OrderDetailsGrid({order, loadCart}){
-  const orderId = order.id
+import { Fragment, useState } from 'react';
+import dayjs from 'dayjs';
+import axios from 'axios';
+import { Link } from 'react-router';
+import buy from '../../assets/images/icons/buy-again.png';
+
+const API_URL = 'http://localhost:3000/api';
+
+export function OrderDetailsGrid({ order, loadCart }) {
+  const orderId = order.id;
+  const [error, setError] = useState('');
+
   return (
     <div className="order-details-grid">
-
       {order.products.map((orderProduct) => {
-
         const addMore = async () => {
-          await axios.post('https://ecommerce-backend-14uf.onrender.com/api/cart-items' ,{
-            productId: orderProduct.id,
-            quantity:1
-          })
+          try {
+            setError('');
 
-          await loadCart()
-        }
-        
+            const token = localStorage.getItem('token');
+
+            await axios.post(
+              `${API_URL}/cart-items`,
+              {
+                productId: orderProduct.product.id,
+                quantity: 1
+              },
+              {
+                headers: {
+                  Authorization: `Bearer ${token}`
+                }
+              }
+            );
+
+            await loadCart();
+          } catch (err) {
+            setError(
+              err.response?.data?.message || 'Could not add product to cart.'
+            );
+          }
+        };
+
         return (
-          
           <Fragment key={orderProduct.product.id}>
-
             <div className="product-image-container">
-              <img src={orderProduct.product.image} />
+              <img
+                src={orderProduct.product.image}
+                alt={orderProduct.product.name}
+              />
             </div>
 
             <div className="product-details">
@@ -34,16 +56,20 @@ export function  OrderDetailsGrid({order, loadCart}){
               </div>
 
               <div className="product-delivery-date">
-                Arriving on: {dayjs(orderProduct.estimatedDeliveryTimeMs).format('MMMM D')}
+                Arriving on:{' '}
+                {dayjs(orderProduct.estimatedDeliveryTimeMs).format('MMMM D')}
               </div>
 
               <div className="product-quantity">
                 Quantity: {orderProduct.quantity}
               </div>
 
-              <button className="buy-again-button button-primary">
-                <img className="buy-again-icon" src={buy} />
-                <span className="buy-again-message" onClick={addMore} >
+              <button
+                className="buy-again-button button-primary"
+                onClick={addMore}
+              >
+                <img className="buy-again-icon" src={buy} alt="" />
+                <span className="buy-again-message">
                   Add to Cart
                 </span>
               </button>
@@ -56,11 +82,11 @@ export function  OrderDetailsGrid({order, loadCart}){
                 </button>
               </Link>
             </div>
-
           </Fragment>
-        )
+        );
       })}
 
+      {error && <p className="auth-error">{error}</p>}
     </div>
-  )
+  );
 }

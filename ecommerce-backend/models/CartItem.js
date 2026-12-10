@@ -1,46 +1,35 @@
-import Sequelize from 'sequelize';
+import mongoose from 'mongoose';
 
-import { sequelize } from './index.js';
-
-export const CartItem = sequelize.define('CartItem', {
-
-  productId: {
-    type: Sequelize.UUID,
-    allowNull: false,
-
-    references: {
-      model: 'Products',
-      key: 'id'
+const cartItemSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true
+    },
+    productId: {
+      type: String,
+      required: true
+    },
+    quantity: {
+      type: Number,
+      required: true,
+      min: 1
+    },
+    deliveryOptionId: {
+      type: String,
+      required: true
     }
   },
-
-  quantity: {
-    type: Sequelize.INTEGER,
-    allowNull: false
-  },
-
-  deliveryOptionId: {
-    type: Sequelize.STRING,
-    allowNull: false,
-
-    references: {
-      model: 'DeliveryOptions',
-      key: 'id'
-    }
-  },
-
-  createdAt: {
-    type: Sequelize.DATE
-  },
-
-  updatedAt: {
-    type: Sequelize.DATE
-  },
-
-}, {
-
-  defaultScope: {
-    order: [['createdAt', 'ASC']]
+  {
+    timestamps: true,
+    versionKey: false
   }
+);
 
-});
+cartItemSchema.index(
+  { userId: 1, productId: 1 },
+  { unique: true }
+);
+
+export const CartItem = mongoose.model('CartItem', cartItemSchema);

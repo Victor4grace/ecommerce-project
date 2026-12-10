@@ -1,42 +1,36 @@
-import Sequelize from 'sequelize';
+import mongoose from 'mongoose';
 
-import { sequelize } from './index.js';
-
-export const Order = sequelize.define('Order', {
-
-  id: {
-    type: Sequelize.UUID,
-    defaultValue: Sequelize.UUIDV4,
-    primaryKey: true
+const orderSchema = new mongoose.Schema(
+  {
+    id: {
+      type: String,
+      required: true,
+      unique: true
+    },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true
+    },
+    orderTimeMs: {
+      type: Number,
+      required: true
+    },
+    totalCostCents: {
+      type: Number,
+      required: true
+    },
+    products: {
+      type: [mongoose.Schema.Types.Mixed],
+      required: true
+    }
   },
-
-  orderTimeMs: {
-    type: Sequelize.BIGINT,
-    allowNull: false
-  },
-
-  totalCostCents: {
-    type: Sequelize.INTEGER,
-    allowNull: false
-  },
-
-  products: {
-    type: Sequelize.JSON,
-    allowNull: false
-  },
-
-  createdAt: {
-    type: Sequelize.DATE
-  },
-
-  updatedAt: {
-    type: Sequelize.DATE
-  },
-
-}, {
-
-  defaultScope: {
-    order: [['createdAt', 'ASC']]
+  {
+    timestamps: true,
+    versionKey: false
   }
+);
 
-});
+orderSchema.index({ userId: 1, createdAt: 1 });
+
+export const Order = mongoose.model('Order', orderSchema);

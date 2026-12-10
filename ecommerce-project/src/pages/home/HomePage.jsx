@@ -1,48 +1,43 @@
+
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Header } from '../../component/Header'
+import { Header } from '../../component/Header';
 import { ProductGrid } from './ProductsGrid';
+import './HomePage.css';
 
-// import { products } from '../../starting-code/data/products'
-import './HomePage.css'
-
+const API_URL = 'http://localhost:3000/api';
 
 export function HomePage({ cart, loadCart }) {
-const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [searchParams] = useSearchParams();
 
-const [searchParams] = useSearchParams()
+  const search = searchParams.get('search');
 
-const search = searchParams.get('search')
+  useEffect(() => {
+    const getHomeData = async () => {
+      try {
+        const url = search
+          ? `${API_URL}/products?search=${encodeURIComponent(search)}`
+          : `${API_URL}/products`;
 
-  // const urlPath = search ? `/api/products?search=${search}`
-  // : `/api/products`;
+        const response = await axios.get(url);
+        setProducts(response.data);
+      } catch (error) {
+        console.error('Could not load products:', error);
+      }
+    };
 
-  const urlPath = search
-  ? `https://ecommerce-backend-14uf.onrender.com/api/products?search=${search}`
-  : `https://ecommerce-backend-14uf.onrender.com/api/products`;
-
-  useEffect(()=>{
-    const getHomeData = (async ()=>{
-      const response = await axios.get(urlPath)
-     
-      setProducts(response.data)
- 
-      });
-
-      getHomeData()
-  }, [search])
-
+    getHomeData();
+  }, [search]);
 
   return (
     <>
-      <link rel="icon" type="image/svg+xml" href="/home-favicon.png" />
       <title>Ecommerce Project</title>
-
       <Header cart={cart} />
 
       <div className="home-page">
-        <ProductGrid products = {products} loadCart={loadCart}/>
+        <ProductGrid products={products} loadCart={loadCart} />
       </div>
     </>
   );

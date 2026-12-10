@@ -1,44 +1,56 @@
+
 import axios from 'axios';
-import dayjs from 'dayjs'
-import { useState, useEffect, Fragment } from 'react'
-import { Header } from '../../component/Header'
-import './OrdersPage.css'
+import { useState, useEffect } from 'react';
+import { Header } from '../../component/Header';
+import './OrdersPage.css';
 import { OrdersGrid } from './OrdersGrid';
 
+const API_URL = 'http://localhost:3000/api';
+
 export function OrdersPage({ cart, loadCart }) {
-  const [orders, setOrders] = useState([])
+  const [orders, setOrders] = useState([]);
 
- 
+  useEffect(() => {
+    const fetchOrdersData = async () => {
+      const token = localStorage.getItem('token');
 
-useEffect(() => {
-  const fetchOrdersData = async () => {
-    const response = await axios.get(
-      'https://ecommerce-backend-14uf.onrender.com/api/orders?expand=products'
-    )
+      if (!token) return;
 
-    // console.log('ORDERS RESPONSE:', response.data)
-    // console.log('IS ARRAY:', Array.isArray(response.data))
+      try {
+        const response = await axios.get(
+          `${API_URL}/orders?expand=products`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
 
-    setOrders(response.data)
-  }
+        setOrders(response.data);
+      } catch (error) {
+        console.error('Could not load orders:', error);
+      }
+    };
 
-  fetchOrdersData()
-}, [])
-
-
+    fetchOrdersData();
+  }, []);
 
   return (
     <>
       <link rel="icon" type="image/svg+xml" href="/orders-favicon.png" />
       <title>Orders</title>
+
       <Header cart={cart} />
 
       <div className="orders-page">
-        <div className="page-title">Your Orders</div> 
+        <div className="page-title">Your Orders</div>
 
-        <OrdersGrid orders={orders} cart={cart} loadCart={loadCart} />
-
+        <OrdersGrid
+          orders={orders}
+          cart={cart}
+          loadCart={loadCart}
+        />
       </div>
     </>
-  )
+  );
 }

@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, NavLink } from 'react-router'
 import lock from '../../assets/images/icons/checkout-lock-icon.png'
 
 
@@ -18,7 +18,14 @@ export function CheckoutHeader({ cart }) {
               <img className="mobile-logo" src="images/mobile-logo.png" /> */}
 
 
-            <span className='cp-logo'>V</span> <span className='cp2-logo'>ICTOR</span>
+            {/* <span className='cp-logo'>V</span> <span className='cp2-logo'>ICTOR</span> */}
+
+            <div className="left-section">
+                    <NavLink to="/" className="header-link">
+                      <span className="v-logo">VICTOR</span>
+                      
+                    </NavLink>
+                  </div>
           
 
 

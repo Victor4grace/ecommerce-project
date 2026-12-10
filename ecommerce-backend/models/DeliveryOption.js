@@ -1,36 +1,28 @@
-import Sequelize from 'sequelize';
+import mongoose from 'mongoose';
 
-import { sequelize } from './index.js';
-
-export const DeliveryOption = sequelize.define('DeliveryOption', {
-
-  id: {
-    type: Sequelize.STRING,
-    primaryKey: true
+const deliveryOptionSchema = new mongoose.Schema(
+  {
+    id: {
+      type: String,
+      required: true,
+      unique: true
+    },
+    deliveryDays: {
+      type: Number,
+      required: true
+    },
+    priceCents: {
+      type: Number,
+      required: true
+    }
   },
-
-  deliveryDays: {
-    type: Sequelize.INTEGER,
-    allowNull: false
-  },
-
-  priceCents: {
-    type: Sequelize.INTEGER,
-    allowNull: false
-  },
-
-  createdAt: {
-    type: Sequelize.DATE,
-  },
-
-  updatedAt: {
-    type: Sequelize.DATE,
-  },
-
-}, {
-
-  defaultScope: {
-    order: [['createdAt', 'ASC']]
+  {
+    timestamps: true,
+    versionKey: false
   }
+);
 
-});
+export const DeliveryOption = mongoose.model(
+  'DeliveryOption',
+  deliveryOptionSchema
+);

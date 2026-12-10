@@ -1,31 +1,39 @@
+
 import express from 'express';
 import { Product } from '../models/Product.js';
 
 const router = express.Router();
 
 router.get('/', async (req, res) => {
-  const search = req.query.search;
+  try {
+    const search = req.query.search;
 
-  let products;
-  if (search) {
-    products = await Product.findAll();
+    let products;
 
-    // Filter products by case-insensitive search on name or keywords
-    const lowerCaseSearch = search.toLowerCase();
+    if (search) {
+      const searchRegex = new RegExp(
+        search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+        'i'
+      );
 
-    products = products.filter(product => {
-      const nameMatch = product.name.toLowerCase().includes(lowerCaseSearch);
+      products = await Product.find({
+        $or: [
+          { name: searchRegex },
+          { keywords: searchRegex }
+        ]
+      }).sort({ createdAt: 1 });
+    } else {
+      products = await Product.find().sort({ createdAt: 1 });
+    }
 
-      const keywordsMatch = product.keywords.some(keyword => keyword.toLowerCase().includes(lowerCaseSearch));
+    res.json(products);
+  } catch (error) {
+    console.error('Products error:', error);
 
-      return nameMatch || keywordsMatch;
+    res.status(500).json({
+      error: 'Unable to retrieve products.'
     });
-
-  } else {
-    products = await Product.findAll();
   }
-
-  res.json(products);
 });
 
 export default router;
