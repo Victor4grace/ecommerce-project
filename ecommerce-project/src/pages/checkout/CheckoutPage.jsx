@@ -8,7 +8,7 @@ import './CheckoutHeader.css';
 import './CheckoutPage.css';
 import '../../component/header.css';
 
-const API_URL = 'http://localhost:3000/api';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 export function CheckoutPage({ cart, loadCart }) {
   const [deliveryOptions, setDeliveryOptions] = useState([]);

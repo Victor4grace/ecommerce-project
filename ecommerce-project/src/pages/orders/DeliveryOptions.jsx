@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import axios from 'axios';
 import { useState } from 'react';
 
-const API_URL = 'http://localhost:3000/api';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 export function DeliveryOptions({ cartItem, deliveryOptions, loadCart }) {
   const [error, setError] = useState('');

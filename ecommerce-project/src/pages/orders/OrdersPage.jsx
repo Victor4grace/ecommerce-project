@@ -5,7 +5,7 @@ import { Header } from '../../component/Header';
 import './OrdersPage.css';
 import { OrdersGrid } from './OrdersGrid';
 
-const API_URL = 'http://localhost:3000/api';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 export function OrdersPage({ cart, loadCart }) {
   const [orders, setOrders] = useState([]);

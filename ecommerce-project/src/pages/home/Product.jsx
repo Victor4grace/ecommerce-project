@@ -3,7 +3,7 @@ import { useState } from 'react';
 import axios from 'axios';
 import checkmark from '../../assets/images/icons/checkmark.png';
 
-const API_URL = 'http://localhost:3000/api';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 export function Product({ product, loadCart }) {
   const [quantity, setQuantity] = useState(1);
